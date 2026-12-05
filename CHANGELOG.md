@@ -2,6 +2,9 @@
 
 Semanttinen versiointi (PÄÄ.SIVU.KORJAUS). Sama historia näkyy sovelluksen asetuksissa.
 
+## 1.2.1 – 2026-12-05
+- Keskeneräisen Turnauskori-ottelun jatkaminen ottaa linkin uuden pöytäkirja-avaimen käyttöön (aiemmin vanha avain jäi käyttöön, ja yhteysmerkissä luki "avain ei kelpaa")
+
 ## 1.2.0 – 2026-12-05
 - Ottelun palautus Turnauskorista (`game_restore`): kun Turnauskorin ottelu avataan uudelleen ja Turnauskorissa on jo tapahtumia, ottelu voidaan palauttaa (samat tunnisteet, ei uudelleenlähetystä; kello pysäytettynä) tai aloittaa alusta (kirjatut tapahtumat poistetaan Turnauskorista). Myös asetuksista: Palauta ottelu Turnauskorista
 - Uusi ottelu varoittaa, jos Turnauskorin ottelu on kesken
