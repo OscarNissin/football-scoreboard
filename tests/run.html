@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fi"><head><meta charset="utf-8"><title>Futistaulu – testit</title>
+<style>body{font:14px system-ui;margin:8px}iframe{width:390px;height:844px;border:1px solid #888}.f{color:#c00}.p{color:#070}</style></head>
+<body>
+<iframe id="app"></iframe>
+<pre id="out"></pre>
+<script src="lib.js"></script>
+<script>
+'use strict';
+/* Läpiajo: itsenäinen ottelu (fi) ja Turnauskori-ottelu valetietokantaa vasten (en). Tulos lähetetään palvelimelle (/__result). */
+const results=[];
+function ok(cond,name,info){results.push({ok:!!cond,name,info:cond?'':String(info===undefined?'':JSON.stringify(info))});}
+const eq=(a,b,name)=>ok(JSON.stringify(a)===JSON.stringify(b),name,{got:a,want:b});
+
+async function standalone(){
+  localStorage.clear();
+  await load('../index.html');
+  ok(!el('#vSetup').hidden,'aloitusnäkymä näkyy');
+  el('#n-home').value='TESTI Kotkat';el('#n-away').value='TESTI Haukat';
+  el('#p-home').value='10 Aatu Testi\n7 Bea Testi\n1 Cee Testi';
+  el('#p-away').value='9 Dee Testi\n5 Eel Testi\nxx ei numeroa';
+  el('form[data-form="setup"] button[type=submit]').click();await sleep(30);
+  eq(S().phase,'game','asetukset tallennettu, ottelunäkymä');
+  eq(S().away.players.map(p=>p.no),['5','9'],'pelaajat numerojärjestyksessä, virheellinen rivi ohitettu');
+  ok(/1/.test(el('#toast').textContent),'ohitetusta rivistä ilmoitus',el('#toast').textContent);
+  await act('startPeriod');
+  eq([S().period,S().open,S().clock.run],[1,true,true],'1. puoliaika käynnissä');
+  shiftClock(11.5);
+  await act('goal',{side:'home'});await pick('10');await pick('7');
+  eq(el('#sc-home').textContent,'1','maali kotijoukkueelle');
+  const g=S().ev.find(e=>e.k==='goal');eq([g.no,g.as,T.win.eval('minute')(g.per,g.ms)],['10','7',"12'"],'maalintekijä, syöttäjä ja minuutti');
+  await act('goal',{side:'away'});await pick('Oma maali');await pick('1');
+  const og=S().ev.filter(e=>e.k==='goal')[1];eq([og.side,og.no,og.og,og.as],['away','1',true,''],'oma maali: vieraille, kotijoukkueen pelaaja');
+  await act('toggleClock');ok(!S().clock.run,'kello pysähtyy');
+  await act('toggleClock');ok(S().clock.run,'kello käynnistyy');
+  await act('card',{side:'home'});await pick('Keltainen');await pick('7');
+  await act('card',{side:'home'});await pick('Keltainen');await pick('7');
+  eq(S().ev.filter(e=>e.k==='card').map(e=>e.kind),['Y','Y2'],'toinen keltainen tunnistetaan');
+  await act('card',{side:'away'});await pick('Punainen');await pickNumber('23');
+  eq(S().ev.filter(e=>e.k==='card').length,3,'punainen muulle numerolle');
+  await act('undo');await confirm();
+  eq(S().ev.filter(e=>e.k==='card').length,2,'kumoa poistaa viimeisen kortin');
+  ok(S().clock.run,'kumoaminen ei pysäytä kelloa');
+  shiftClock(14.6);T.win.eval('tick()');
+  ok(/^\+0?1:/.test(el('#add').textContent),'lisäaika näkyy',el('#add').textContent);
+  eq(el('#clk').textContent,'25:00','kello pysyy jakson pituudessa lisäajalla');
+  await act('endPeriod');await confirm();
+  eq([S().open,S().clock.run],[false,false],'jakso päättyi, tauko');
+  ok(/Tauko/.test(el('#brk').textContent),'taukokello näkyy',el('#brk').textContent);
+  await act('startPeriod');eq(S().period,2,'2. puoliaika');
+  shiftClock(10.2);
+  await act('goal',{side:'away'});await pick('9');await pick('Ei syöttäjää');
+  const g3=S().ev.filter(e=>e.k==='goal')[2];eq(T.win.eval('minute')(g3.per,g3.ms),"36'",'toisen puoliajan minuutti');
+  await act('endPeriod');await confirm();
+  ok(!T.doc.querySelector('[data-action="startEt"]')&&!T.doc.querySelector('[data-action="startPk"]'),'ei jatkoaikaa (tasapeli jää voimaan / ei tasan)');
+  await act('finish');await confirm();
+  eq(S().phase,'over','ottelu päättyi');
+  const txt=el('#vOver').textContent;
+  ok(/TESTI Kotkat/.test(txt)&&/syöttö #7 Bea Testi/.test(txt)&&/oma maali/.test(txt)&&/Toinen keltainen/.test(txt),'yhteenvedossa maalit, syöttäjä, oma maali ja kortit',txt.slice(0,300));
+  const share=T.win.eval('shareText()');
+  ok(/TESTI Kotkat 1–2 TESTI Haukat/.test(share)&&/36' TESTI Haukat · #9 Dee Testi/.test(share),'jakoteksti',share);
+  await load('../index.html');
+  eq([S().phase,el('#vOver').hidden],['over',false],'uudelleenlataus säilyttää tilan');
+  await act('undo');await confirm();
+  eq(S().phase,'game','kumoa palauttaa päätetyn ottelun');
+  ok(T.calls.length===0,'ilman Turnauskoria ei verkkokutsuja',T.calls.length);
+}
+
+async function tournament(){
+  localStorage.clear();T.calls=[];
+  await load(tkLink('../en.html',PAYLOAD));
+  await sleep(50);
+  eq([S().home.name,S().away.name,S().rules.periodMin,S().rules.tie],['TESTI Kotka','TESTI Haukka',20,'et_pk'],'linkin joukkueet ja säännöt');
+  eq(S().home.players.map(p=>p.no),['4','10'],'virheellinen pelinumero hylätään');
+  eq(S().away.color,'','virheellinen väri hylätään');
+  ok(T.win.location.hash==='','linkki poistetaan osoitteesta');
+  ok(el('[data-action="settings"]').getAttribute('aria-label')==='Menu','englanninkielinen käyttöliittymä');
+  ok(T.doc.querySelector('#liveBadge')&&!el('#liveBadge').hidden,'yhteysmerkki näkyy');
+  el('form[data-form="setup"] button[type=submit]').click();await sleep(30);
+  await act('startPeriod');shiftClock(3);
+  await act('goal',{side:'home'});
+  ok(T.doc.querySelectorAll('#dlg img').length===0&&/<img src=x/.test(el('#dlg').textContent),'linkin nimi näytetään tekstinä (ei HTML:ää)');
+  await pick('4');await pick('10');
+  await act('goal',{side:'away'});await pick('Unknown');await pick('No assist');
+  await act('card',{side:'away'});await pick('Yellow');await pick('00');
+  await act('endPeriod');await confirm();await act('startPeriod');shiftClock(21);await act('endPeriod');await confirm();
+  ok(T.doc.querySelector('[data-action="startEt"]'),'tasan → jatkoaika tarjolla');
+  await act('startEt');eq([S().period,S().et],[3,true],'jatkoaika 1');
+  shiftClock(2);eq(el('#clk').textContent,'42:00','jatkoajan kello jatkaa ottelun ajasta');
+  await act('endPeriod');await confirm();await act('startPeriod');await act('endPeriod');await confirm();
+  ok(T.doc.querySelector('[data-action="startPk"]'),'jatkoajan jälkeen tasan → potkut');
+  await act('startPk');await act('pkFirst',{side:'home'});
+  const seq=[['home','4',1],['away','9',0],['home','10',1],['away','00',1],['home','4',1],['away','9',0]];
+  for(const [side,no,sc] of seq){ok(S().phase==='pk'&&T.win.eval('pkState()').next===side,'potkuvuoro '+side);await act('kick',{v:String(sc)});await pick(no);}
+  ok(!T.win.eval('pkState()').win,'ei ratkennut 3–1 kolmen kierroksen jälkeen');
+  await act('kick',{v:'1'});await pick('Unknown');
+  eq(T.win.eval('pkState()').win,'home','4–1 ratkaisee');
+  await act('finish');await confirm();
+  eq(S().decided,{how:'pk',pk_home:4,pk_away:1},'ratkaisu potkuilla');
+  ok(/Decided on penalties 4–1 \(TESTI Kotka\)/.test(el('#vOver').textContent),'yhteenveto kertoo ratkaisun');
+  await flush();
+  const all=T.calls.flatMap(c=>c.body.p_ops);
+  ok(T.calls.every(c=>c.url==='https://example.supabase.co/rest/v1/rpc/record_game_events'&&c.headers.apikey==='anon-key-1234567890'&&c.headers['Content-Type']==='application/json'&&c.body.p_game===PAYLOAD.game.id&&c.body.p_token===PAYLOAD.live.token),'pyyntöjen osoite, otsakkeet ja avain');
+  const adds=all.filter(o=>o.op==='add'),final=liveFinal(all);
+  const types=Object.values(final).map(o=>o.type);
+  eq(['game_start','period_start','period_end','points','foul','penalty','game_end'].every(x=>types.includes(x)),true,'tapahtumatyypit');
+  eq(types.filter(x=>x==='period_start').length,4,'neljä jaksoa (2 + jatkoaika 2)');
+  const goals=Object.values(final).filter(o=>o.type==='points');
+  eq(goals.map(o=>[o.side,o.points,o.jersey||null,o.detail||null]),[['home',1,'4',{assist:'10'}],['away',1,null,null]],'maalit rajapinnan mukaan');
+  eq(goals[0].clock,180,'maalin clock = sekunnit ottelun alusta');
+  const card=Object.values(final).find(o=>o.type==='foul');eq([card.side,card.jersey,card.detail],['away','00',{kind:'Y'}],'kortti rajapinnan mukaan');
+  const pks=Object.values(final).filter(o=>o.type==='penalty');
+  eq(pks.map(o=>[o.side,o.detail.scored,o.detail.n,o.period,o.clock]).slice(0,3),[['home',true,1,null,null],['away',false,1,null,null],['home',true,2,null,null]],'potkut rajapinnan mukaan');
+  ok(adds.every(o=>o.id&&o.id.length<=64&&(o.jersey===undefined||/^(00|\d{1,2})$/.test(o.jersey))),'tunnisteet ja pelinumerot kelpaavat');
+  const pers=Object.values(final).filter(o=>o.type==='period_start').map(o=>[o.period,o.clock]);
+  eq(pers,[[1,0],[2,1200],[3,2400],[4,2700]],'jaksojen numerot ja ajat');
+  const dec=all.filter(o=>o.op==='decided');eq(dec[dec.length-1],{op:'decided',how:'pk',pk_home:4,pk_away:1},'decided-op');
+  const st=all.filter(o=>o.op==='state'),last=st[st.length-1];
+  ok(last.status==='finished'&&Object.keys(last.live).sort().join()==='at,elapsed_ms,period,running'&&last.live.running===false,'viimeinen tila finished',last);
+  ok(st.some(o=>o.status==='live'&&o.live.running===true&&o.live.period===1),'live-tila kello käynnissä');
+  ok(all.indexOf(dec[dec.length-1])<all.indexOf(last),'ratkaisu ennen päättymistilaa');
+  eq(el('#liveBadge').textContent,'Turnauskori ✓','merkki: tallennettu');
+  // Kumoa päätös: ratkaisu poistetaan ja tila takaisin live
+  const n0=T.calls.length;await act('undo');await confirm();await flush();
+  const after=T.calls.slice(n0).flatMap(c=>c.body.p_ops);
+  ok(after.some(o=>o.op==='decided'&&o.how===null)&&after.some(o=>o.op==='del')&&after.some(o=>o.op==='state'&&o.status==='live'),'kumoaminen lähettää del, decided null ja live',after);
+  await act('finish');await confirm();await flush();
+  // Tuomaroinnit
+  const n1=T.calls.length;el('#ref0').checked=false;await act('saveRefs');await flush();
+  eq(T.calls.slice(n1).flatMap(c=>c.body.p_ops).find(o=>o.op==='refs'),{op:'refs',refs:{[PAYLOAD.officials.referees[0].id]:false}},'refs-op');
+  // Ei yhteyttä → jono; avain ei kelpaa → pysähtyy
+  T.respond=()=>({status:503,body:'x'});await act('undo');await confirm();T.win.eval('liveSync()');await sleep(100);
+  ok(/!/.test(el('#liveBadge').textContent),'merkki: ei yhteyttä',el('#liveBadge').textContent);
+  T.respond=()=>({status:400,body:'{"message":"err_permission"}'});T.win.eval('liveSync()');await sleep(100);
+  eq(el('#liveBadge').textContent,'Turnauskori: key not valid','merkki: avain ei kelpaa');
+  const n2=T.calls.length;T.win.eval('liveSync()');await sleep(100);eq(T.calls.length,n2,'err_permission pysäyttää lähetyksen');
+  T.respond=()=>({status:200,body:'{}'});
+}
+// Lähettää jonon loppuun (valetietokanta vastaa heti).
+async function flush(){for(let i=0;i<20&&T.win.eval('livePending()');i++){T.win.eval('liveSync()');await sleep(250);}ok(!T.win.eval('livePending()'),'jono tyhjenee');}
+function liveFinal(ops){const m={};ops.forEach(o=>{if(o.op==='add')m[o.id]=o;if(o.op==='del')delete m[o.id];});return m;}
+
+async function replaceAsk(){
+  localStorage.clear();
+  await load('../index.html');
+  el('form[data-form="setup"] button[type=submit]').click();await sleep(30);await act('startPeriod');
+  T.win.location.hash=tkLink('',PAYLOAD).slice(0);await sleep(100);
+  ok(el('#dlg').open&&/korvataan/.test(el('#dlg').textContent),'käynnissä olevan ottelun korvaamista kysytään');
+  await act('dlgCancel');eq([S().tk,S().period],[null,1],'peruutus säilyttää ottelun');
+}
+
+async function statics(){
+  const [fi,en]=await Promise.all(['../index.html','../en.html'].map(u=>fetch(u,{cache:'no-store'}).then(r=>r.text())));
+  ok(fi===en,'en.html on sama tiedosto kuin index.html');
+  const w=T.win,k=o=>Object.keys(o).sort().join();ok(k(w.eval('STR.fi'))===k(w.eval('STR.en')),'käännösavaimet samat');
+  const sw=await fetch('../sw.js').then(r=>r.text());
+  ok(sw.includes("futistaulu-"+w.eval('APP_VERSION')),'sw.js välimuistin versio = APP_VERSION');
+  eq(w.eval('CHANGELOG[0].v'),w.eval('APP_VERSION'),'versiohistorian uusin = APP_VERSION');
+  await act('settings');eq(el('#appVer').textContent,'Versio 1.0.0','versio näkyy asetuksissa');
+  await act('theme',{v:'dark'});eq(T.doc.documentElement.dataset.theme,'dark','tumma teema');
+  await act('theme',{v:'auto'});ok(!T.doc.documentElement.dataset.theme,'automaattinen teema');await act('dlgCancel');
+}
+
+(async()=>{
+  for(const f of [standalone,tournament,replaceAsk,statics]){
+    try{await f();}catch(e){ok(false,f.name+': poikkeus',e.stack||e.message);}
+  }
+  ok(T.errors.length===0,'ei konsolivirheitä',T.errors);
+  localStorage.clear();
+  const fail=results.filter(r=>!r.ok);
+  const text=results.map(r=>(r.ok?'ok   ':'FAIL ')+r.name+(r.info?' '+r.info:'')).join('\n')+'\n'+(results.length-fail.length)+'/'+results.length+' ok';
+  document.getElementById('out').textContent=text;
+  await fetch('/__result',{method:'POST',body:text}).catch(()=>{});
+})();
+</script>
+</body></html>

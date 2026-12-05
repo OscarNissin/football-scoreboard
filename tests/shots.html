@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fi"><head><meta charset="utf-8"><title>Futistaulu – kuvat</title>
+<style>html,body{margin:0;background:#777}iframe{width:390px;height:844px;border:0;display:block}</style></head>
+<body>
+<iframe id="app"></iframe>
+<script src="lib.js"></script>
+<script>
+'use strict';
+/* Kuvakaappausnäkymät puhelinleveydellä: shots.html?scene=setup|live|goal|card|pk|summary&theme=light|dark&lang=fi|en&scroll=1 (jakopainikkeeseen)
+   (tests/shots.sh ottaa kuvat headless-Chromella). Synteettinen TESTI-data. */
+const q=new URLSearchParams(location.search),scene=q.get('scene')||'live',page=q.get('lang')==='en'?'../en.html':'../index.html';
+async function game(){
+  await load(tkLink(page,Object.assign({},PAYLOAD,{home:{name:'TESTI Kotkat',color:'#0057b8',players:[{no:'1',name:'Aatu Testi'},{no:'4',name:'Bea Testi'},{no:'7',name:'Cee Testi'},{no:'10',name:'Dee Testi'},{no:'11',name:'Eel Testi'},{no:'14',name:'Fii Testi'}]},
+    away:{name:'TESTI Haukat',color:'#c2410c',players:[{no:'2',name:'Gee Testi'},{no:'5',name:'Hoo Testi'},{no:'9',name:'Ii Testi'},{no:'00',name:'Jii Testi'}]},rules:{periods:2,periodMin:25,breakMin:5,otMin:5,tie:'et_pk'}})));
+  await sleep(50);T.respond=()=>({status:200,body:'{}'});
+  if(scene==='setup')return;
+  el('form[data-form="setup"] button[type=submit]').click();await sleep(30);
+  await act('startPeriod');shiftClock(7.3);
+  await act('goal',{side:'home'});await pick('10');await pick('7');
+  shiftClock(11);await act('card',{side:'away'});await pick(page.includes('en')?'Yellow':'Keltainen');await pick('5');
+  shiftClock(8.4);
+  if(scene==='live')return;
+  if(scene==='goal'){await act('goal',{side:'away'});await pick('9');return;}
+  if(scene==='card'){await act('card',{side:'home'});await pick(page.includes('en')?'Yellow':'Keltainen');return;}
+  await act('goal',{side:'away'});await pick('9');await pick(page.includes('en')?'No assist':'Ei syöttäjää');
+  await act('endPeriod');await confirm();await act('startPeriod');shiftClock(26);await act('endPeriod');await confirm();
+  await act('startEt');await act('endPeriod');await confirm();await act('startPeriod');await act('endPeriod');await confirm();
+  await act('startPk');await act('pkFirst',{side:'home'});
+  for(const [sc,no] of [[1,'10'],[1,'9'],[0,'7'],[1,'2'],[1,'4']]){await act('kick',{v:String(sc)});await pick(no);}
+  if(scene==='pk')return;
+  for(const [sc,no] of [[0,'5'],[1,'11'],[1,'00'],[1,'14'],[0,'2']]){await act('kick',{v:String(sc)});await pick(no);}
+  await act('finish');await confirm();
+}
+(async()=>{
+  localStorage.clear();
+  if(q.get('theme'))localStorage.setItem('futistaulu-theme',q.get('theme'));
+  try{await game();T.win.eval('liveSync()');await sleep(400);if(q.get('scroll'))el('[data-action="share"]').scrollIntoView({block:'center'});}catch(e){document.body.prepend(String(e.stack||e));}
+  document.title='valmis';
+})();
+</script>
+</body></html>
