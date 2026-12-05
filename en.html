@@ -124,9 +124,11 @@ a{color:var(--focus)}
 'use strict';
 /* Futistaulu – jalkapallon tulostaulu ja pöytäkirja puhelimelle. Yksi tiedosto, ei riippuvuuksia. Tila: localStorage (S + kumoamispino U),
    Turnauskorin lähetysjono erikseen (LIVE). Kaikki teksti DOMiin h()-apufunktiolla textContentina (ei innerHTML:ää datalle). */
-const APP_VERSION='1.2.0';
+const APP_VERSION='1.2.1';
 const LANG=document.documentElement.lang==='en'?'en':'fi';
 const CHANGELOG=[
+  {v:'1.2.1',d:'2026-12-05',i:{fi:['Keskeneräisen Turnauskori-ottelun jatkaminen ottaa linkin uuden pöytäkirja-avaimen käyttöön (aiemmin vanha avain jäi käyttöön, ja yhteysmerkissä luki "avain ei kelpaa")'],
+   en:['Continuing an unfinished Turnauskori match uses the new score sheet key from the link (previously the old key stayed in use and the badge said "key not valid")']}},
   {v:'1.2.0',d:'2026-12-05',i:{fi:['Ottelun palautus Turnauskorista: kun Turnauskorin ottelu avataan uudelleen (esim. toisella laitteella tai vahingossa aloitetun uuden ottelun jälkeen), tapahtumat haetaan Turnauskorista ja ottelua jatketaan; myös asetuksista. Vaihtoehtoisesti Aloita alusta poistaa kirjatut tapahtumat Turnauskorista',
    'Uusi ottelu varoittaa, jos Turnauskorin ottelu on kesken'],
    en:['Restore a match from Turnauskori: when a Turnauskori match is opened again (e.g. on another device or after starting a new match by mistake), the events are fetched from Turnauskori and the match continues; also from settings. Alternatively Start over removes the recorded events from Turnauskori',
@@ -664,6 +666,9 @@ function tkApply(d){
   liveReset();commit();toast(t('tkLoaded',nm('home')+' – '+nm('away')));
   if(liveOn())restoreCheck(false);
 }
+// Jatkettaessa: linkin uusi pöytäkirja-avain korvaa tallennetun (Turnauskori luo uuden avaimen joka avauksella). Lähetetyt
+// tapahtumat pysyvät kuitattuina, ja jono lähtee uudella avaimella.
+function tkRelink(d){const c=liveCfg(d.live);if(!c||!S.tk)return;S.tk.live=c;LIVE.denied=false;LIVE.err=false;save();liveSave();liveSync();}
 function tkStart(){
   const m=/^#tk=([A-Za-z0-9_-]+)$/.exec(location.hash);if(!m)return;
   try{history.replaceState(null,'',location.pathname+location.search);}catch(e){console.warn(e);}
@@ -674,7 +679,7 @@ function tkStart(){
   const head=[String(g.label||'').slice(0,120),String(d.home&&d.home.name||'?').slice(0,40)+' – '+String(d.away&&d.away.name||'?').slice(0,40)].filter(Boolean).join(' · ');
   const running=started()&&S.phase!=='over';
   if(running&&S.tk&&S.tk.id&&S.tk.id===String(g.id))
-    ask(t('tkGame'),t('tkResume',head),[{label:t('tkNew'),fn:()=>tkApply(d)},{label:t('tkContinue'),primary:true,fn:()=>{}}]);
+    ask(t('tkGame'),t('tkResume',head),[{label:t('tkNew'),fn:()=>tkApply(d)},{label:t('tkContinue'),primary:true,fn:()=>tkRelink(d)}]);
   else if(running)ask(t('tkGame'),t('tkReplace',head),[{label:t('replace'),primary:true,fn:()=>tkApply(d)}]);
   else tkApply(d);
 }

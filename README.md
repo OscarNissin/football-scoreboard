@@ -6,7 +6,7 @@ yhden käden käyttö, vaalea ja tumma teema, toimii ilman verkkoyhteyttä (asen
 
 - Suomeksi: `index.html` – https://oscarnissin.github.io/football-scoreboard/
 - Englanniksi: `en.html` – https://oscarnissin.github.io/football-scoreboard/en.html
-- Nykyinen versio: **1.2.0** (näkyy asetuksissa; historia [CHANGELOG.md](CHANGELOG.md))
+- Nykyinen versio: **1.2.1** (näkyy asetuksissa; historia [CHANGELOG.md](CHANGELOG.md))
 
 ## Käyttö
 

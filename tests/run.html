@@ -188,6 +188,15 @@ async function replaceAsk(){
   T.win.location.hash=tkLink('',PAYLOAD).slice(0);await sleep(100);
   ok(el('#dlg').open&&/korvataan/.test(el('#dlg').textContent),'käynnissä olevan ottelun korvaamista kysytään');
   await act('dlgCancel');eq([S().tk,S().period],[null,1],'peruutus säilyttää ottelun');
+  // Saman ottelun uusi linkki (Turnauskori loi uuden avaimen): jatkaminen ottaa uuden avaimen käyttöön
+  await load('about:blank');localStorage.clear();await load('../index.html');T.win.location.hash=tkLink('',PAYLOAD);await sleep(150);
+  el('form[data-form="setup"] button[type=submit]').click();await sleep(30);await act('startPeriod');
+  T.win.eval('LIVE.denied=true');
+  const NEWTOK='cd'.repeat(32);
+  T.win.location.hash=tkLink('',Object.assign({},PAYLOAD,{live:Object.assign({},PAYLOAD.live,{token:NEWTOK})}));await sleep(150);
+  ok(el('#dlg').open,'jatkamista kysytään');
+  $$('[data-action="askBtn"]').find(b=>b.classList.contains('primary')).click();await sleep(50);
+  eq([S().tk.live.token===NEWTOK,T.win.eval('LIVE.denied'),S().period],[true,false,1],'uusi avain käyttöön, ottelu jatkuu');
 }
 
 async function statics(){
@@ -197,7 +206,7 @@ async function statics(){
   const sw=await fetch('../sw.js').then(r=>r.text());
   ok(sw.includes("futistaulu-"+w.eval('APP_VERSION')),'sw.js välimuistin versio = APP_VERSION');
   eq(w.eval('CHANGELOG[0].v'),w.eval('APP_VERSION'),'versiohistorian uusin = APP_VERSION');
-  await act('settings');eq(el('#appVer').textContent,'Versio 1.2.0','versio näkyy asetuksissa');
+  await act('settings');eq(el('#appVer').textContent,'Versio 1.2.1','versio näkyy asetuksissa');
   await act('theme',{v:'dark'});eq(T.doc.documentElement.dataset.theme,'dark','tumma teema');
   await act('theme',{v:'auto'});ok(!T.doc.documentElement.dataset.theme,'automaattinen teema');await act('dlgCancel');
 }

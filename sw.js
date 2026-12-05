@@ -1,5 +1,5 @@
 /* Futistaulu – offline-tuki (service worker). Päivitä CACHE-versio jokaisessa julkaisussa. */
-const CACHE='futistaulu-1.2.0';
+const CACHE='futistaulu-1.2.1';
 const CORE=['./','./index.html','./en.html','./manifest.webmanifest','./manifest-en.webmanifest','./icon-192.png','./icon-512.png'];
 
 self.addEventListener('install',e=>{
