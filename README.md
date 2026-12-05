@@ -6,13 +6,15 @@ yhden käden käyttö, vaalea ja tumma teema, toimii ilman verkkoyhteyttä (asen
 
 - Suomeksi: `index.html` – https://oscarnissin.github.io/football-scoreboard/
 - Englanniksi: `en.html` – https://oscarnissin.github.io/football-scoreboard/en.html
-- Nykyinen versio: **1.0.0** (näkyy asetuksissa; historia [CHANGELOG.md](CHANGELOG.md))
+- Nykyinen versio: **1.1.0** (näkyy asetuksissa; historia [CHANGELOG.md](CHANGELOG.md))
 
 ## Käyttö
 
 1. **Aloitus**: joukkueiden nimet ja pelaajat (rivi per pelaaja: `10 Etunimi Sukunimi`, numero 0–99 tai 00) sekä säännöt:
    jaksojen määrä ja pituus (oletus 2 × 25 min), tauko, jatkoajan jakson pituus ja tasatulos (tasapeli jää voimaan /
    rangaistuspotkut / jatkoaika ja rangaistuspotkut). Pelaajat ovat valinnaisia.
+   **Tuo tiedostosta** täyttää pelaajat teksti- tai CSV-tiedostosta (esim. Excelin *CSV*-tallennus): pelinumero on ensimmäinen
+   0–99-sarake, nimi muut sarakkeet (pelkät luvut ja päivämäärät ohitetaan), rivit ilman numeroa ohitetaan.
 2. **Ottelu**: *Aloita: 1. puoliaika* käynnistää kellon. Kello kulkee ylöspäin ottelun ajassa (2. puoliaika alkaa 25:00:sta);
    jakson pituuden jälkeen kello jatkaa ja lisäaika näkyy punaisena (`+01:49`). Kellon voi pysäyttää ja käynnistää.
    *Päätä jakso* aloittaa tauon (taukokello näkyy), jonka jälkeen aloitetaan seuraava jakso.
