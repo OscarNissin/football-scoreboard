@@ -77,8 +77,10 @@ async function standalone(){
 
 async function tournament(){
   localStorage.clear();T.calls=[];
-  await load(tkLink('../en.html',PAYLOAD));
-  await sleep(50);
+  await load('../en.html');T.win.location.hash=tkLink('',PAYLOAD);
+  await sleep(80);
+  ok(T.calls.length===1&&/rpc\/game_restore$/.test(T.calls[0].url)&&T.calls[0].body.p_token===PAYLOAD.live.token,'avattaessa haetaan Turnauskorin tilanne',T.calls.map(c=>c.url));
+  ok(!el('#dlg').open,'ei tapahtumia → ei palautuskysymystä');T.calls=[];
   eq([S().home.name,S().away.name,S().rules.periodMin,S().rules.tie],['TESTI Kotka','TESTI Haukka',20,'et_pk'],'linkin joukkueet ja säännöt');
   eq(S().home.players.map(p=>p.no),['4','10'],'virheellinen pelinumero hylätään');
   eq(S().away.color,'','virheellinen väri hylätään');
@@ -149,6 +151,36 @@ async function tournament(){
 async function flush(){for(let i=0;i<20&&T.win.eval('livePending()');i++){T.win.eval('liveSync()');await sleep(250);}ok(!T.win.eval('livePending()'),'jono tyhjenee');}
 function liveFinal(ops){const m={};ops.forEach(o=>{if(o.op==='add')m[o.id]=o;if(o.op==='del')delete m[o.id];});return m;}
 
+// Ottelun palautus Turnauskorista (game_restore): tapahtumat samoilla tunnisteilla, ei uudelleenlähetystä; Aloita alusta poistaa
+const RESTORE={status:'live',decided:null,now_ms:Date.now(),live:{period:1,elapsed_ms:400000,running:true,at:Date.now()-1000},events:[
+  {id:'s1',type:'game_start',side:null,period:1,clock:0,points:null,jersey:null,detail:null},{id:'s2',type:'period_start',side:null,period:1,clock:0,points:null,jersey:null,detail:null},
+  {id:'s3',type:'points',side:'home',period:1,clock:180,points:1,jersey:'4',detail:{assist:'10'}},{id:'s4',type:'foul',side:'away',period:1,clock:300,points:null,jersey:'00',detail:{kind:'Y'}},
+  {id:null,type:'timeout',side:'home',period:1,clock:310,points:null,jersey:null,detail:null}]};
+async function restore(){
+  localStorage.clear();T.calls=[];
+  T.respond=url=>/game_restore$/.test(url)?{status:200,body:JSON.stringify(RESTORE)}:{status:200,body:'{}'};
+  await load('about:blank');await load('../en.html');T.win.location.hash=tkLink('',PAYLOAD);await sleep(150);
+  ok(el('#dlg').open&&/4 events, score 1–0/.test(el('#dlg').textContent),'palautusta tarjotaan',el('#dlg').textContent);
+  $$('[data-action="askBtn"]').find(b=>/Restore/.test(b.textContent)).click();await sleep(50);
+  eq([S().phase,S().period,S().open,S().clock.run,S().ev.length,el('#sc-home').textContent,el('#sc-away').textContent],['game',1,true,false,4,'1','0'],'ottelu palautettu, kello pysäytetty');
+  ok(S().clock.base>=400000&&S().clock.base<410000,'kello live-tilasta',S().clock.base);
+  eq(T.win.eval('minute')(S().ev[2].per,S().ev[2].ms),"4'",'maalin minuutti');
+  T.calls=[];await flush();
+  eq(T.calls.flatMap(c=>c.body.p_ops).filter(o=>o.op!=='state'),[],'palautettuja ei lähetetä uudelleen');
+  T.calls=[];await act('goal',{side:'away'});await pick('Unknown');await pick('No assist');await flush();
+  eq(T.calls.flatMap(c=>c.body.p_ops).filter(o=>o.op==='add'||o.op==='del').length,1,'uusi maali lähetetään yksin');
+  await act('settings');ok(T.doc.querySelector('[data-action="restore"]'),'asetuksissa palautuspainike');await act('newGame');ok(/linked to Turnauskori/.test(el('#dlg').textContent),'Uusi ottelu varoittaa Turnauskorin ottelusta');await act('dlgCancel');
+  // Aloita alusta: Turnauskorin tapahtumat poistetaan
+  localStorage.clear();T.calls=[];
+  await load('about:blank');await load('../en.html');T.win.location.hash=tkLink('',PAYLOAD);await sleep(150);
+  $$('[data-action="askBtn"]').find(b=>/Start over/.test(b.textContent)).click();await sleep(50);
+  await confirm();await flush();
+  const ops=T.calls.filter(c=>/record_game_events$/.test(c.url)).flatMap(c=>c.body.p_ops);
+  eq(ops.filter(o=>o.op==='del').map(o=>o.id).sort(),['s1','s2','s3','s4'],'Aloita alusta poistaa tapahtumat');
+  eq([S().ev.length,S().phase],[0,'setup'],'aloitus tyhjästä');
+  T.respond=()=>({status:200,body:'{}'});
+}
+
 async function replaceAsk(){
   localStorage.clear();
   await load('../index.html');
@@ -165,13 +197,13 @@ async function statics(){
   const sw=await fetch('../sw.js').then(r=>r.text());
   ok(sw.includes("futistaulu-"+w.eval('APP_VERSION')),'sw.js välimuistin versio = APP_VERSION');
   eq(w.eval('CHANGELOG[0].v'),w.eval('APP_VERSION'),'versiohistorian uusin = APP_VERSION');
-  await act('settings');eq(el('#appVer').textContent,'Versio 1.1.0','versio näkyy asetuksissa');
+  await act('settings');eq(el('#appVer').textContent,'Versio 1.2.0','versio näkyy asetuksissa');
   await act('theme',{v:'dark'});eq(T.doc.documentElement.dataset.theme,'dark','tumma teema');
   await act('theme',{v:'auto'});ok(!T.doc.documentElement.dataset.theme,'automaattinen teema');await act('dlgCancel');
 }
 
 (async()=>{
-  for(const f of [standalone,tournament,replaceAsk,statics]){
+  for(const f of [standalone,tournament,restore,replaceAsk,statics]){
     try{await f();}catch(e){ok(false,f.name+': poikkeus',e.stack||e.message);}
   }
   ok(T.errors.length===0,'ei konsolivirheitä',T.errors);

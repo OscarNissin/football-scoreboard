@@ -124,9 +124,13 @@ a{color:var(--focus)}
 'use strict';
 /* Futistaulu – jalkapallon tulostaulu ja pöytäkirja puhelimelle. Yksi tiedosto, ei riippuvuuksia. Tila: localStorage (S + kumoamispino U),
    Turnauskorin lähetysjono erikseen (LIVE). Kaikki teksti DOMiin h()-apufunktiolla textContentina (ei innerHTML:ää datalle). */
-const APP_VERSION='1.1.0';
+const APP_VERSION='1.2.0';
 const LANG=document.documentElement.lang==='en'?'en':'fi';
 const CHANGELOG=[
+  {v:'1.2.0',d:'2026-12-05',i:{fi:['Ottelun palautus Turnauskorista: kun Turnauskorin ottelu avataan uudelleen (esim. toisella laitteella tai vahingossa aloitetun uuden ottelun jälkeen), tapahtumat haetaan Turnauskorista ja ottelua jatketaan; myös asetuksista. Vaihtoehtoisesti Aloita alusta poistaa kirjatut tapahtumat Turnauskorista',
+   'Uusi ottelu varoittaa, jos Turnauskorin ottelu on kesken'],
+   en:['Restore a match from Turnauskori: when a Turnauskori match is opened again (e.g. on another device or after starting a new match by mistake), the events are fetched from Turnauskori and the match continues; also from settings. Alternatively Start over removes the recorded events from Turnauskori',
+   'New match warns when a Turnauskori match is in progress']}},
   {v:'1.1.0',d:'2026-12-05',i:{fi:['Pelaajat tiedostosta: Tuo tiedostosta -painike lukee teksti- tai CSV-tiedoston (esim. Excelistä tallennettu); numero- ja nimisarakkeet tunnistetaan, otsikkorivit ohitetaan'],
    en:['Players from a file: Import from file reads a text or CSV file (e.g. saved from Excel); number and name columns are detected, header rows skipped']}},
   {v:'1.0.0',d:'2026-12-05',i:{fi:['Ensimmäinen versio: maalit (maalintekijä, syöttäjä, oma maali), kortit, otteluaika (jaksot, tauko, lisäaika, jatkoaika) ja rangaistuspotkukilpailu',
@@ -141,7 +145,11 @@ fi:{
   app:'Futistaulu',menu:'Valikko',home:'Koti',away:'Vieras',setup:'Uusi ottelu',teamName:'Joukkueen nimi',players:'Pelaajat (rivi per pelaaja: numero nimi)',
   rules:'Säännöt',periods:'Jaksoja',periodMin:'Jakson pituus (min)',breakMin:'Tauko (min)',otMin:'Jatkoajan jakso (min)',tie:'Tasatulos',
   tie_draw:'Tasapeli jää voimaan',tie_pk:'Rangaistuspotkut',tie_et_pk:'Jatkoaika ja rangaistuspotkut',toGame:'Valmis, siirry otteluun',
-  fromFile:'Tuo tiedostosta (CSV, teksti)',imported:'Tuotiin {0} pelaajaa tiedostosta',importFail:'Tiedostosta ei löytynyt pelaajia (rivillä pelinumero 0–99)',
+  fromFile:'Tuo tiedostosta (CSV, teksti)',restore:'Palauta ottelu Turnauskorista',restoreQ:'Ottelu on jo kesken Turnauskorissa: {0} tapahtumaa, tilanne {1}. Palautetaanko ottelu tähän laitteeseen?',
+  restoreStart:'Aloita alusta',restoreStartQ:'Aloitetaanko alusta? Turnauskoriin kirjatut tapahtumat ({0}) poistetaan.',restoreReplaceQ:'Korvataanko tämän laitteen ottelu Turnauskoriin tallennetulla ({0} tapahtumaa, tilanne {1})?',
+  restored:'Ottelu palautettu Turnauskorista. Kello on pysäytetty: käynnistä se, kun peli jatkuu.',restoreFail:'Ottelua ei voitu hakea Turnauskorista.',restoreNone:'Turnauskorissa ei ole tämän ottelun tapahtumia.',
+  newGameTk:'Ottelu on kytketty Turnauskoriin ja jää siellä kesken; jo lähetetyt tapahtumat jäävät Turnauskoriin. Ottelun voi palauttaa avaamalla sen uudelleen Turnauskorista. Aloitetaanko uusi ottelu tällä laitteella?',
+  imported:'Tuotiin {0} pelaajaa tiedostosta',importFail:'Tiedostosta ei löytynyt pelaajia (rivillä pelinumero 0–99)',
   skipped:'Ohitettiin {0} riviä, joista ei löytynyt pelinumeroa (0–99)',tkGame:'Turnauskorin ottelu',referees:'Tuomarit',
   half:'{0}. puoliaika',period:'{0}. jakso',et:'{0}. jatkoaika',pkName:'Rangaistuspotkut',kickoff:'Aloita: {0}',editSetup:'Muokkaa joukkueita ja sääntöjä',
   start:'Käynnistä kello',stop:'Pysäytä kello',endPeriod:'Päätä jakso',endPeriodQ:'Päätetäänkö {0}?',undo:'Kumoa',undoQ:'Kumotaanko viimeisin: {0}?',nothingUndo:'Ei kumottavaa',
@@ -173,7 +181,11 @@ en:{
   app:'Football scoreboard',menu:'Menu',home:'Home',away:'Away',setup:'New match',teamName:'Team name',players:'Players (one per line: number name)',
   rules:'Rules',periods:'Periods',periodMin:'Period length (min)',breakMin:'Break (min)',otMin:'Extra time period (min)',tie:'Draw',
   tie_draw:'Draw stands',tie_pk:'Penalty shoot-out',tie_et_pk:'Extra time and penalties',toGame:'Ready, go to match',
-  fromFile:'Import from file (CSV, text)',imported:'Imported {0} players from the file',importFail:'No players found in the file (a shirt number 0–99 per line)',
+  fromFile:'Import from file (CSV, text)',restore:'Restore match from Turnauskori',restoreQ:'The match is already in progress in Turnauskori: {0} events, score {1}. Restore the match to this device?',
+  restoreStart:'Start over',restoreStartQ:'Start over? The events recorded in Turnauskori ({0}) will be removed.',restoreReplaceQ:'Replace the match on this device with the one saved in Turnauskori ({0} events, score {1})?',
+  restored:'Match restored from Turnauskori. The clock is stopped: start it when play resumes.',restoreFail:'Could not fetch the match from Turnauskori.',restoreNone:'Turnauskori has no events for this match.',
+  newGameTk:'The match is linked to Turnauskori and stays in progress there; events already sent remain in Turnauskori. You can restore the match by opening it again from Turnauskori. Start a new match on this device?',
+  imported:'Imported {0} players from the file',importFail:'No players found in the file (a shirt number 0–99 per line)',
   skipped:'Skipped {0} lines without a shirt number (0–99)',tkGame:'Turnauskori match',referees:'Referees',
   half:'{0}. half',period:'Period {0}',et:'Extra time {0}',pkName:'Penalties',kickoff:'Start: {0}',editSetup:'Edit teams and rules',
   start:'Start clock',stop:'Stop clock',endPeriod:'End period',endPeriodQ:'End {0}?',undo:'Undo',undoQ:'Undo the last action: {0}?',nothingUndo:'Nothing to undo',
@@ -556,7 +568,7 @@ function settings(){
     h('label',{class:'f',text:t('theme')}),seg([['auto',t('th_auto')],['light',t('th_light')],['dark',t('th_dark')]],'theme',th),
     h('label',{class:'f',text:t('language')}),h('div',{class:'seg'},h('a',{href:'index.html',class:'full',text:'Suomi','aria-current':LANG==='fi'?'page':null}),h('a',{href:'en.html',class:'full',text:'English','aria-current':LANG==='en'?'page':null})),
     h('p',{class:'muted',text:t('wake')+': '+(!('wakeLock' in navigator)?t('wakeNo'):WL?t('wakeOn'):t('wakeOff'))}),
-    btn('newGame',t('newGame'),'full'),
+    liveOn()?btn('restore',t('restore'),'full'):null,btn('newGame',t('newGame'),'full'),
     h('h3',{text:t('history')}),...CHANGELOG.map(r=>h('div',{},h('strong',{text:r.v+' · '+fmtDay(r.d)}),h('ul',{class:'list'},r.i[LANG].map(x=>h('li',{text:x}))))),
     btn('checkUpd',t('checkUpd'),'full'),h('p',{class:'muted',id:'appVer',text:t('version',APP_VERSION)}),btn('dlgCancel',t('close'),'full')]);
 }
@@ -575,7 +587,7 @@ async function checkUpd(){
 }
 function newGame(){
   const run=started()&&S.phase!=='over';
-  ask(t('newGame'),run?t('newGameRun'):t('newGameQ'),[{label:t('newGame'),primary:true,fn:()=>{S=blank(S);U=[];liveReset();commit();relWake();}}]);
+  ask(t('newGame'),run&&liveOn()?t('newGameTk'):run?t('newGameRun'):t('newGameQ'),[{label:t('newGame'),primary:true,fn:()=>{S=blank(S);U=[];liveReset();commit();relWake();}}]);
 }
 
 /* ---------- Näytön pysyminen päällä ---------- */
@@ -590,6 +602,7 @@ document.addEventListener('visibilitychange',wake);
 /* ---------- Tapahtumien käsittely ---------- */
 const ACT={
   settings,startPeriod,toggleClock,startEt,startPk,undo,newGame,checkUpd,
+  restore:()=>{closeDlg();restoreCheck(true);},
   endPeriod:()=>ask(t('endPeriod'),t('endPeriodQ',pname(S.period)),[{label:t('endPeriod'),primary:true,fn:endPeriod}]),
   finish:()=>ask(t('finish'),t('finishQ',scoreStr()),[{label:t('finish'),primary:true,fn:finish}]),
   editSetup:()=>{S.phase='setup';commit();},
@@ -649,6 +662,7 @@ function tkApply(d){
   S.tk={id:/^[0-9a-f-]{36}$/.test(String(g.id))?String(g.id):'',label:String(g.label||'').slice(0,120),court:String(g.court||'').slice(0,60),
     start:isNaN(Date.parse(g.start))?'':String(g.start),back:/^https?:\/\/[^\s"<>]+$/.test(d.back||'')?String(d.back):'',live:liveCfg(d.live),refs};
   liveReset();commit();toast(t('tkLoaded',nm('home')+' – '+nm('away')));
+  if(liveOn())restoreCheck(false);
 }
 function tkStart(){
   const m=/^#tk=([A-Za-z0-9_-]+)$/.exec(location.hash);if(!m)return;
@@ -723,6 +737,48 @@ function liveSync(){
   })
   .catch(e=>{if(e.message==='denied'){LIVE.denied=true;toast(t('liveDeniedT'));}else{LIVE.err=true;console.warn('Turnauskori:',e.message);}})
   .finally(()=>{LIVE.busy=false;liveSave();liveBadge();if(!LIVE.err&&!LIVE.denied&&liveDiff().ops.length)setTimeout(liveSync,200);});
+}
+/* Ottelun palautus Turnauskorista (game_restore, kirjanpitäjän avain): tapahtumat rakennetaan takaisin samoilla tunnisteilla,
+   ja kuitattu tila (LIVE.sent) asetetaan niiden mukaan, joten mitään ei lähetetä uudelleen. Aloita alusta merkitsee Turnauskorin
+   tapahtumat kuitatuiksi, jolloin tavallinen lähetys poistaa ne. manual = asetuksista (korvaa tämän laitteen ottelun). */
+const RK={points:'goal',foul:'card',penalty:'pk',period_start:'ps',period_end:'pe',game_start:'gs',game_end:'ge'};
+async function restoreCheck(manual){
+  const c=S.tk.live;let r;
+  try{r=await rpc(c,'game_restore',{p_game:c.game,p_token:c.token});}catch(e){console.warn('Turnauskori:',e.message);toast(t('restoreFail'));return;}
+  const evs=(r&&Array.isArray(r.events)?r.events:[]).filter(x=>x&&typeof x.id==='string'&&RK[x.type]);
+  if(!evs.length){if(manual)toast(t('restoreNone'));return;}
+  const sc={home:0,away:0};evs.forEach(x=>{if(x.type==='points'&&sc[x.side]!=null)sc[x.side]++;});
+  const tally=sc.home+'–'+sc.away;
+  if(manual){ask(t('restore'),t('restoreReplaceQ',evs.length,tally),[{label:t('restore'),primary:true,fn:()=>restoreApply(r,evs)}]);return;}
+  ask(t('restore'),t('restoreQ',evs.length,tally),[{label:t('restoreStart'),fn:()=>ask(t('restoreStart'),t('restoreStartQ',evs.length),
+    [{label:t('restoreStart'),primary:true,fn:()=>{evs.forEach(x=>{LIVE.sent[x.id]='-';});LIVE.dec=JSON.stringify(r.decided||null);liveSave();liveSync();}}])},
+    {label:t('restore'),primary:true,fn:()=>restoreApply(r,evs)}]);
+}
+function restoreApply(r,evs){
+  const side=x=>x==='home'||x==='away'?x:'',no=x=>NO_RE.test(String(x==null?'':x))?String(x):'';
+  S.ev=evs.map(x=>{
+    const k=RK[x.type],d=x.detail&&typeof x.detail==='object'?x.detail:{},per=Math.max(1,parseInt(x.period,10)||1);
+    const e={id:x.id,k,per,ms:Math.max(0,((parseInt(x.clock,10)||0)-poff(per)*60)*1000)};
+    if(k==='goal')Object.assign(e,{side:side(x.side),no:no(x.jersey),as:no(d.assist),og:!!d.own_goal});
+    if(k==='card')Object.assign(e,{side:side(x.side),no:no(x.jersey),kind:['Y','Y2','R'].includes(d.kind)?d.kind:'Y'});
+    if(k==='pk')Object.assign(e,{side:side(x.side),no:no(x.jersey),sc:!!d.scored,n:parseInt(d.n,10)||1});
+    return e;
+  });
+  const lv=r.live&&typeof r.live==='object'?r.live:{},per=S.ev.reduce((m,e)=>e.k==='pk'?m:Math.max(m,e.per),0);
+  const last=S.ev.filter(e=>e.k==='ps'||e.k==='pe').pop();
+  S.period=started()?Math.max(per,parseInt(lv.period,10)||0):0;
+  S.open=!!last&&last.k==='ps'&&last.per===S.period;S.et=S.period>R().periods;
+  const run=Number.isFinite(lv.elapsed_ms)&&lv.running&&Number.isFinite(lv.at)&&Number.isFinite(r.now_ms)?Math.max(0,r.now_ms-lv.at):0;
+  S.clock={run:false,base:S.open?Math.round(Number.isFinite(lv.elapsed_ms)?lv.elapsed_ms+run:0):(last?last.ms:0),at:0};
+  S.brk=S.open?0:now();
+  const pks=S.ev.filter(e=>e.k==='pk');
+  S.pkFirst=pks.length?pks[0].side||null:null;
+  S.phase=S.ev.some(e=>e.k==='ge')?'over':pks.length?'pk':'game';
+  S.decided=S.phase==='over'&&r.decided&&typeof r.decided==='object'?r.decided:null;
+  U=[];
+  LIVE.sent={};S.ev.forEach(e=>{LIVE.sent[e.id]=JSON.stringify(liveOp(e));});
+  LIVE.dec=JSON.stringify(r.decided||null);
+  commit();toast(t('restored'));window.scrollTo(0,0);
 }
 // PostgREST rpc, aikakatkaisu 10 s. Virhe: Error('denied') (err_permission), Error('http <status>') tai keskeytys.
 function rpc(c,name,args){

@@ -6,7 +6,7 @@ yhden käden käyttö, vaalea ja tumma teema, toimii ilman verkkoyhteyttä (asen
 
 - Suomeksi: `index.html` – https://oscarnissin.github.io/football-scoreboard/
 - Englanniksi: `en.html` – https://oscarnissin.github.io/football-scoreboard/en.html
-- Nykyinen versio: **1.1.0** (näkyy asetuksissa; historia [CHANGELOG.md](CHANGELOG.md))
+- Nykyinen versio: **1.2.0** (näkyy asetuksissa; historia [CHANGELOG.md](CHANGELOG.md))
 
 ## Käyttö
 
@@ -66,6 +66,11 @@ Otsikkopalkin merkki: *Turnauskori ✓* (tallennettu), *n …* (jonossa), *n !* 
 | tuomarit | `{op:'refs', refs:{<id>: true\|false}}` yhteenvedon *Tallenna tuomaroinnit* -painikkeesta |
 
 `clock` = sekunnit ottelun alusta (jakson nimellinen alku + jakson kulunut aika), `jersey` puuttuu, jos pelaaja ei ole tiedossa.
+**Ottelun palautus** (`game_restore`, runko `{p_game, p_token}`): kun Turnauskorin ottelu avataan, sovellus hakee ottelun
+tapahtumat. Jos niitä on, se tarjoaa *Palauta ottelu Turnauskorista* (tapahtumat samoilla tunnisteilla, kuitattuina; kello
+pysäytettynä live-tilan ajasta) tai *Aloita alusta* (tapahtumat poistetaan Turnauskorista tavallisella lähetyksellä). Palautus myös
+asetuksista. Uusi ottelu varoittaa, jos Turnauskorin ottelu on kesken.
+
 Ilman `live`-osaa yhteenvedossa on linkki `back`-osoitteeseen (`&home=&away=`).
 
 ## Tiedostot
