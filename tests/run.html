@@ -19,6 +19,15 @@ async function standalone(){
   el('#n-home').value='TESTI Kotkat';el('#n-away').value='TESTI Haukat';
   el('#p-home').value='10 Aatu Testi\n7 Bea Testi\n1 Cee Testi';
   el('#p-away').value='9 Dee Testi\n5 Eel Testi\nxx ei numeroa';
+  const rf=T.win.eval('rosterFromFile');
+  eq(rf('\uFEFFNro;Etunimi;Sukunimi;Syntynyt\r\n7;Bea;Testi;01.02.2014\r\n"#10";"Aatu";"Testi";\r\n\r\n;ei numeroa;x\n12\tCee Testi'),
+    '7 Bea Testi\n10 Aatu Testi\n12 Cee Testi','CSV: otsikko ohitetaan, numero ja nimi sarakkeista, päivämäärä ei nimeen');
+  const inp=el('input[type=file][data-side="home"]'),dt=new T.win.DataTransfer();
+  dt.items.add(new T.win.File([new Uint8Array([0x4e,0x72,0x6f,0x3b,0x4e,0x69,0x6d,0x69,0x0a,0x31,0x3b,0xc4,0x6e,0x6e,0x69,0x0a])],'pelaajat.csv',{type:'text/csv'}));
+  inp.files=dt.files;inp.dispatchEvent(new T.win.Event('change',{bubbles:true}));await sleep(80);
+  eq(el('#p-home').value,'1 Änni','tiedosto (Windows-1252) täyttää pelaajakentän');
+  ok(/1/.test(el('#toast').textContent),'tuonnista ilmoitus',el('#toast').textContent);
+  el('#p-home').value='10 Aatu Testi\n7 Bea Testi\n1 Cee Testi';
   el('form[data-form="setup"] button[type=submit]').click();await sleep(30);
   eq(S().phase,'game','asetukset tallennettu, ottelunäkymä');
   eq(S().away.players.map(p=>p.no),['5','9'],'pelaajat numerojärjestyksessä, virheellinen rivi ohitettu');
@@ -156,7 +165,7 @@ async function statics(){
   const sw=await fetch('../sw.js').then(r=>r.text());
   ok(sw.includes("futistaulu-"+w.eval('APP_VERSION')),'sw.js välimuistin versio = APP_VERSION');
   eq(w.eval('CHANGELOG[0].v'),w.eval('APP_VERSION'),'versiohistorian uusin = APP_VERSION');
-  await act('settings');eq(el('#appVer').textContent,'Versio 1.0.0','versio näkyy asetuksissa');
+  await act('settings');eq(el('#appVer').textContent,'Versio 1.1.0','versio näkyy asetuksissa');
   await act('theme',{v:'dark'});eq(T.doc.documentElement.dataset.theme,'dark','tumma teema');
   await act('theme',{v:'auto'});ok(!T.doc.documentElement.dataset.theme,'automaattinen teema');await act('dlgCancel');
 }

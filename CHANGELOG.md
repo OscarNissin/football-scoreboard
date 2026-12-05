@@ -2,6 +2,9 @@
 
 Semanttinen versiointi (PÄÄ.SIVU.KORJAUS). Sama historia näkyy sovelluksen asetuksissa.
 
+## 1.1.0 – 2026-12-05
+- Pelaajat tiedostosta: Tuo tiedostosta -painike lukee teksti- tai CSV-tiedoston (esim. Excelistä tallennettu); numero- ja nimisarakkeet tunnistetaan, otsikkorivit ohitetaan
+
 ## 1.0.0 – 2026-12-05
 - Ensimmäinen versio: maalit (maalintekijä, syöttäjä, oma maali), kortit (keltainen, toinen keltainen, punainen), otteluaika (jaksot, tauko, lisäaika, jatkoaika) ja rangaistuspotkukilpailu
 - Kumoa viimeisin, tapahtumaloki, yhteenveto ja jako tekstinä
