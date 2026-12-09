@@ -2,6 +2,9 @@
 
 Semanttinen versiointi (PÄÄ.SIVU.KORJAUS). Sama historia näkyy sovelluksen asetuksissa.
 
+## 1.2.2 – 2026-12-09
+- Uusi osoite futistaulu.pilke.dev: vanha osoite oscarnissin.github.io/football-scoreboard ohjaa sinne (polku, parametrit ja #-osa säilyvät). Selaimeen tallennetut ottelut ja asetukset eivät siirry; vanhan osoitteen saa auki lisäämällä perään `?vanha`
+
 ## 1.2.1 – 2026-12-05
 - Keskeneräisen Turnauskori-ottelun jatkaminen ottaa linkin uuden pöytäkirja-avaimen käyttöön (aiemmin vanha avain jäi käyttöön, ja yhteysmerkissä luki "avain ei kelpaa")
 

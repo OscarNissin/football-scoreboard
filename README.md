@@ -4,9 +4,10 @@ Selaimessa toimiva jalkapallon tulostaulu ja pöytäkirja tuomarille tai toimits
 yhden käden käyttö, vaalea ja tumma teema, toimii ilman verkkoyhteyttä (asennettava PWA) ja pitää näytön päällä ottelun aikana
 (Wake Lock, jos selain tukee).
 
-- Suomeksi: `index.html` – https://oscarnissin.github.io/football-scoreboard/
-- Englanniksi: `en.html` – https://oscarnissin.github.io/football-scoreboard/en.html
-- Nykyinen versio: **1.2.1** (näkyy asetuksissa; historia [CHANGELOG.md](CHANGELOG.md))
+- Suomeksi: `index.html` – https://futistaulu.pilke.dev/
+- Englanniksi: `en.html` – https://futistaulu.pilke.dev/en.html
+- Vanha osoite https://oscarnissin.github.io/football-scoreboard/ ohjaa uuteen (`?vanha` jättää ohjauksen väliin)
+- Nykyinen versio: **1.2.2** (näkyy asetuksissa; historia [CHANGELOG.md](CHANGELOG.md))
 
 ## Käyttö
 
