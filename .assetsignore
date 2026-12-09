@@ -1,0 +1,5 @@
+# Cloudflare (static assets): näitä ei julkaista sivustolle (futistaulu.pilke.dev).
+.git
+.assetsignore
+*.md
+tests/
