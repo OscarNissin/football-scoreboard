@@ -2,6 +2,12 @@
 
 Semanttinen versiointi (PÄÄ.SIVU.KORJAUS). Sama historia näkyy sovelluksen asetuksissa.
 
+## 1.2.3 – 2026-12-25
+- Englanninkielinen sivu aukeaa englanniksi: Cloudflare lyhentää osoitteen `en.html` muotoon `/en`, jota kielen tunnistus ei tuntenut
+- Aloitusnäkymästä poistui ylimääräinen teksti "null"
+- Asetuksissa linkki tietosuojasivulle ja palauteosoite
+- Jaetuissa linkeissä kuva ja kuvaus; tuntematon osoite avaa oman 404-sivun (`404.html`, `wrangler.jsonc`)
+
 ## 1.2.2 – 2026-12-09
 - Uusi osoite futistaulu.pilke.dev: vanha osoite oscarnissin.github.io/football-scoreboard ohjaa sinne (polku, parametrit ja #-osa säilyvät). Selaimeen tallennetut ottelut ja asetukset eivät siirry; vanhan osoitteen saa auki lisäämällä perään `?vanha`
 

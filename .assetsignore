@@ -3,3 +3,5 @@
 .assetsignore
 *.md
 tests/
+wrangler.jsonc
+.wrangler
