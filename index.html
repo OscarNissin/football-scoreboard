@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Futistaulu</title>
+<meta name="description" content="Jalkapallon maalit, kortit ja peliaika puhelimella, myös ilman verkkoyhteyttä.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Futistaulu">
+<meta property="og:description" content="Jalkapallon maalit, kortit ja peliaika puhelimella, myös ilman verkkoyhteyttä.">
+<meta property="og:url" content="https://futistaulu.pilke.dev/">
+<meta property="og:image" content="https://futistaulu.pilke.dev/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fi_FI">
+<meta name="twitter:card" content="summary_large_image">
 <!-- Vanha GitHub Pages -osoite siirtyy omaan domainiin (09.12.2026); polku, parametrit ja #-osa säilyvät.
      ?vanha jättää ohjauksen väliin: vanhaan osoitteeseen tallennetut ottelut ja asetukset jäävät sinne. -->
 <script>
@@ -14,9 +24,9 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>
-/* Kieli tiedostonimestä (en.html = englanti; tiedostot ovat samat) ja teema ennen piirtoa. */
+/* Kieli osoitteesta (en.html, jonka Cloudflare lyhentää muotoon /en = englanti; tiedostot ovat samat) ja teema ennen piirtoa. */
 (function(){
-  var en=/(^|\/)en\.html$/.test(location.pathname);
+  var en=/(^|\/)en(\.html)?$/.test(location.pathname);
   document.documentElement.lang=en?'en':'fi';
   var l=document.createElement('link');l.rel='manifest';l.href=en?'manifest-en.webmanifest':'manifest.webmanifest';document.head.appendChild(l);
   try{var th=localStorage.getItem('futistaulu-theme');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th;}catch(e){}
@@ -130,9 +140,11 @@ a{color:var(--focus)}
 'use strict';
 /* Futistaulu – jalkapallon tulostaulu ja pöytäkirja puhelimelle. Yksi tiedosto, ei riippuvuuksia. Tila: localStorage (S + kumoamispino U),
    Turnauskorin lähetysjono erikseen (LIVE). Kaikki teksti DOMiin h()-apufunktiolla textContentina (ei innerHTML:ää datalle). */
-const APP_VERSION='1.2.2';
+const APP_VERSION='1.2.3';
 const LANG=document.documentElement.lang==='en'?'en':'fi';
 const CHANGELOG=[
+  {v:'1.2.3',d:'2026-12-25',i:{fi:['Englanninkielinen sivu aukeaa englanniksi (aiemmin se avautui suomeksi)','Aloitusnäkymästä poistui ylimääräinen teksti null','Asetuksissa tietosuoja ja palauteosoite, linkeissä jakokuva'],
+   en:['The English page opens in English (it used to open in Finnish)','The stray text null is gone from the setup view','Settings show privacy and a feedback address, shared links show a picture']}},
   {v:'1.2.2',d:'2026-12-09',i:{fi:['Uusi osoite futistaulu.pilke.dev: vanha osoite oscarnissin.github.io/football-scoreboard ohjaa sinne (polku, parametrit ja #-osa säilyvät). Selaimeen tallennetut ottelut ja asetukset eivät siirry; vanhan osoitteen saa auki lisäämällä perään ?vanha'],
    en:['New address futistaulu.pilke.dev: the old address oscarnissin.github.io/football-scoreboard redirects there (path, parameters and #-part are kept). Matches and settings saved in the browser do not move; open the old address by adding ?vanha to it']}},
   {v:'1.2.1',d:'2026-12-05',i:{fi:['Keskeneräisen Turnauskori-ottelun jatkaminen ottaa linkin uuden pöytäkirja-avaimen käyttöön (aiemmin vanha avain jäi käyttöön, ja yhteysmerkissä luki "avain ei kelpaa")'],
@@ -177,7 +189,7 @@ fi:{
   shareFail:'Jako ei onnistunut. Kopioi teksti alta.',newGame:'Uusi ottelu',newGameQ:'Aloitetaanko uusi ottelu? Nykyinen ottelu poistetaan tältä laitteelta.',
   newGameRun:'Aloitetaanko uusi ottelu? Käynnissä oleva ottelu poistetaan tältä laitteelta.',refsFull:'Tuomitsi koko ottelun',saveRefs:'Tallenna tuomaroinnit Turnauskoriin',refsSaved:'Tuomaroinnit tallennetaan Turnauskoriin',
   back:'Avaa Turnauskori',none:'–',
-  settings:'Asetukset',theme:'Teema',th_auto:'Automaattinen',th_light:'Vaalea',th_dark:'Tumma',language:'Kieli',wake:'Näyttö pysyy päällä ottelun aikana',wakeOn:'käytössä',wakeOff:'ei käytössä',wakeNo:'selain ei tue',
+  privacy:'Tietosuoja',feedback:'Palaute',settings:'Asetukset',theme:'Teema',th_auto:'Automaattinen',th_light:'Vaalea',th_dark:'Tumma',language:'Kieli',wake:'Näyttö pysyy päällä ottelun aikana',wakeOn:'käytössä',wakeOff:'ei käytössä',wakeNo:'selain ei tue',
   version:'Versio {0}',history:'Versiohistoria',checkUpd:'Tarkista päivitykset',updNew:'Versio {0} on saatavilla. Lataa sivu uudelleen; ottelu säilyy.',reload:'Lataa uudelleen',
   updLatest:'Käytössä on uusin versio ({0})',updFail:'Päivitysten tarkistus ei onnistunut',close:'Sulje',
   tkBad:'Turnauskorin ottelun tietoja ei voitu lukea',tkSport:'Linkki ei ole jalkapallo-ottelu',tkLoaded:'Turnauskorin ottelu ladattu: {0}',
@@ -213,7 +225,7 @@ en:{
   shareFail:'Sharing failed. Copy the text below.',newGame:'New match',newGameQ:'Start a new match? The current match is removed from this device.',
   newGameRun:'Start a new match? The match in progress is removed from this device.',refsFull:'Refereed the whole match',saveRefs:'Save refereeing to Turnauskori',refsSaved:'Refereeing will be saved to Turnauskori',
   back:'Open Turnauskori',none:'–',
-  settings:'Settings',theme:'Theme',th_auto:'Automatic',th_light:'Light',th_dark:'Dark',language:'Language',wake:'Screen stays on during the match',wakeOn:'active',wakeOff:'not active',wakeNo:'not supported',
+  privacy:'Privacy',feedback:'Feedback',settings:'Settings',theme:'Theme',th_auto:'Automatic',th_light:'Light',th_dark:'Dark',language:'Language',wake:'Screen stays on during the match',wakeOn:'active',wakeOff:'not active',wakeNo:'not supported',
   version:'Version {0}',history:'Version history',checkUpd:'Check for updates',updNew:'Version {0} is available. Reload the page; the match is kept.',reload:'Reload',
   updLatest:'You have the latest version ({0})',updFail:'Update check failed',close:'Close',
   tkBad:'Could not read the Turnauskori match',tkSport:'The link is not a football match',tkLoaded:'Turnauskori match loaded: {0}',
@@ -515,7 +527,7 @@ function renderSetup(){
     S.tk.refs.length?h('div',{class:'muted',text:t('referees')+': '+S.tk.refs.map(x=>x.name).join(', ')}):null):null;
   const sel=h('select',{id:'r-tie'},['draw','pk','et_pk'].map(v=>h('option',{value:v,selected:r.tie===v,text:t('tie_'+v)})));
   const per=h('select',{id:'r-per'},[1,2,3,4].map(v=>h('option',{value:v,selected:r.periods===v,text:v})));
-  $('vSetup').replaceChildren(h('h2',{text:t('setup')}),tk,h('form',{'data-form':'setup'},team('home'),team('away'),
+  $('vSetup').replaceChildren(h('h2',{text:t('setup')}),...(tk?[tk]:[]),h('form',{'data-form':'setup'},team('home'),team('away'),
     h('div',{class:'card'},h('h2',{text:t('rules'),style:'margin-top:0'}),h('div',{class:'grid2'},
       h('div',{},h('label',{class:'f',for:'r-per',text:t('periods')}),per),num('r-min',t('periodMin'),r.periodMin,1,60),
       num('r-brk',t('breakMin'),r.breakMin,0,30),num('r-ot',t('otMin'),r.otMin,1,30)),h('label',{class:'f',for:'r-tie',text:t('tie')}),sel),
@@ -580,7 +592,8 @@ function settings(){
     h('p',{class:'muted',text:t('wake')+': '+(!('wakeLock' in navigator)?t('wakeNo'):WL?t('wakeOn'):t('wakeOff'))}),
     liveOn()?btn('restore',t('restore'),'full'):null,btn('newGame',t('newGame'),'full'),
     h('h3',{text:t('history')}),...CHANGELOG.map(r=>h('div',{},h('strong',{text:r.v+' · '+fmtDay(r.d)}),h('ul',{class:'list'},r.i[LANG].map(x=>h('li',{text:x}))))),
-    btn('checkUpd',t('checkUpd'),'full'),h('p',{class:'muted',id:'appVer',text:t('version',APP_VERSION)}),btn('dlgCancel',t('close'),'full')]);
+    btn('checkUpd',t('checkUpd'),'full'),h('p',{class:'muted',id:'appVer',text:t('version',APP_VERSION)}),
+    h('p',{class:'muted'},h('a',{href:'https://pilke.dev/tietosuoja'+(LANG==='en'?'#scoreboard':'#tulostaulu'),target:'_blank',rel:'noopener',text:t('privacy')}),' · '+t('feedback')+': ',h('a',{href:'mailto:oscar@pilke.dev',text:'oscar@pilke.dev'})),btn('dlgCancel',t('close'),'full')]);
 }
 function setTheme(v){
   try{if(v==='auto')localStorage.removeItem(THEMEKEY);else localStorage.setItem(THEMEKEY,v);}catch(e){toast(String(e.message||e));}

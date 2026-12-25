@@ -16,6 +16,9 @@ async function standalone(){
   localStorage.clear();
   await load('../index.html');
   ok(!el('#vSetup').hidden,'aloitusnäkymä näkyy');
+  ok(!/\bnull\b/.test(el('#vSetup').textContent),'ei tyhjän arvon tekstiä aloitusnäkymässä');
+  const lang=/var en=(\/.*?\/)\.test/.exec(await (await fetch('../index.html')).text())[1].slice(1,-1);
+  eq(['/en','/en.html','/','/index.html','/alen'].map(p=>new RegExp(lang).test(p)),[true,true,false,false,false],'kieli osoitteesta, myös Cloudflaren lyhentämä /en');
   el('#n-home').value='TESTI Kotkat';el('#n-away').value='TESTI Haukat';
   el('#p-home').value='10 Aatu Testi\n7 Bea Testi\n1 Cee Testi';
   el('#p-away').value='9 Dee Testi\n5 Eel Testi\nxx ei numeroa';
@@ -206,7 +209,7 @@ async function statics(){
   const sw=await fetch('../sw.js').then(r=>r.text());
   ok(sw.includes("futistaulu-"+w.eval('APP_VERSION')),'sw.js välimuistin versio = APP_VERSION');
   eq(w.eval('CHANGELOG[0].v'),w.eval('APP_VERSION'),'versiohistorian uusin = APP_VERSION');
-  await act('settings');eq(el('#appVer').textContent,'Versio 1.2.1','versio näkyy asetuksissa');
+  await act('settings');eq(el('#appVer').textContent,'Versio '+T.win.eval('APP_VERSION'),'versio näkyy asetuksissa');
   await act('theme',{v:'dark'});eq(T.doc.documentElement.dataset.theme,'dark','tumma teema');
   await act('theme',{v:'auto'});ok(!T.doc.documentElement.dataset.theme,'automaattinen teema');await act('dlgCancel');
 }
